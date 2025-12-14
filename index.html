@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Révisions Kiné – Quiz & QCM</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #ecfeff);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #0369a1;
+    }
+    .mode {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .primary { background: #0284c7; color: white; }
+    .secondary { background: #bae6fd; }
+    .card {
+      font-size: 22px;
+      text-align: center;
+      padding: 40px;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      background: #f0f9ff;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      background: #e0f2fe;
+    }
+    .stats {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f9ff;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🦴 Révisions Kinésithérapie</h1>
+
+    <div class="mode">
+      <button class="primary" onclick="setMode('cards')">📘 Cartes</button>
+      <button class="secondary" onclick="setMode('qcm')">📝 QCM</button>
+    </div>
+
+    <div id="content"></div>
+
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <script>
+    const data = [
+      {
+        q: "Quel muscle permet l'extension du genou ?",
+        a: "Quadriceps",
+        choices: ["Ischio-jambiers", "Quadriceps", "Triceps sural", "Psoas"],
+        correct: 1
+      },
+      {
+        q: "Quelle articulation est une énarthrose ?",
+        a: "Épaule",
+        choices: ["Coude", "Genou", "Épaule", "Cheville"],
+        correct: 2
+      },
+      {
+        q: "Rôle principal du diaphragme ?",
+        a: "Respiration",
+        choices: ["Posture", "Respiration", "Digestion", "Circulation"],
+        correct: 1
+      }
+    ];
+
+    let index = 0;
+    let showAnswer = false;
+    let mode = 'cards';
+    let score = 0;
+    let answered = 0;
+
+    const content = document.getElementById('content');
+    const stats = document.getElementById('stats');
+
+    function setMode(m) {
+      mode = m;
+      index = 0;
+      showAnswer = false;
+      score = 0;
+      answered = 0;
+      render();
+    }
+
+    function render() {
+      if (mode === 'cards') renderCards();
+      else renderQCM();
+      renderStats();
+    }
+
+    function renderCards() {
+      const card = data[index];
+      content.innerHTML = `
+        <div class="card" onclick="toggleAnswer()">
+          ${showAnswer ? card.a : card.q}
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <button class="secondary" onclick="prev()">⬅</button>
+          <button class="primary" onclick="next()">➡</button>
+        </div>
+      `;
+    }
+
+    function toggleAnswer() {
+      showAnswer = !showAnswer;
+      render();
+    }
+
+    function next() {
+      index = (index + 1) % data.length;
+      showAnswer = false;
+      render();
+    }
+
+    function prev() {
+      index = (index - 1 + data.length) % data.length;
+      showAnswer = false;
+      render();
+    }
+
+    function renderQCM() {
+      const q = data[index];
+      let html = `<h2>${q.q}</h2><div class="answers">`;
+      q.choices.forEach((c, i) => {
+        html += `<button onclick="answer(${i})">${c}</button>`;
+      });
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function answer(i) {
+      if (i === data[index].correct) score++;
+      answered++;
+      index = (index + 1) % data.length;
+      render();
+    }
+
+    function renderStats() {
+      stats.innerHTML = `📊 Questions répondues : ${answered} | ✅ Bonnes réponses : ${score}`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
